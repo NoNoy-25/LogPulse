@@ -1,0 +1,17 @@
+=== INFORMACION DE CPU ===
+CPU(s):                                  16
+On-line CPU(s) list:                     0-15
+Model name:                              12th Gen Intel(R) Core(TM) i5-1240P
+Thread(s) per core:                      2
+Core(s) per socket:                      8
+NUMA node0 CPU(s):                       0-15
+
+=== 1. ESCALABILIDAD DE HILOS (1, 2, 4, 8 parseadores con mmap) ===
+RESULTADO|hilos=1|metodo=mmap|validas=997992|mal_formadas=2008|tiempo_s=3.3690|rps=296228.76|minflt=1877|majflt=0|rss_kb=3772
+RESULTADO|hilos=2|metodo=mmap|validas=997992|mal_formadas=2008|tiempo_s=1.6303|rps=612159.55|minflt=1880|majflt=0|rss_kb=3780
+RESULTADO|hilos=4|metodo=mmap|validas=997992|mal_formadas=2008|tiempo_s=5.2678|rps=189451.33|minflt=1890|majflt=0|rss_kb=3808
+RESULTADO|hilos=8|metodo=mmap|validas=997992|mal_formadas=2008|tiempo_s=15.6724|rps=63678.32|minflt=1907|majflt=0|rss_kb=3848
+
+=== 2. COMPARATIVA mmap() vs read() (-t 4) ===
+RESULTADO|hilos=4|metodo=mmap|validas=997992|mal_formadas=2008|tiempo_s=5.9196|rps=168590.24|minflt=1890|majflt=0|rss_kb=3804
+RESULTADO|hilos=4|metodo=read|validas=997992|mal_formadas=2008|tiempo_s=5.9906|rps=166593.70|minflt=176|majflt=0|rss_kb=3864

@@ -153,6 +153,8 @@ int main(int argc, char* argv[]) {
             use_read_syscall = true;
         } else if (arg == "--batch-exit") {
             batch_exit = true;
+        } else if (arg == "--batch-exit") {
+            batch_exit = true;
         } else if (arg[0] != '-') {
             files.push_back(arg);
         } else {
@@ -248,6 +250,35 @@ int main(int argc, char* argv[]) {
             std::this_thread::sleep_for(std::chrono::milliseconds(100));
         }
     });
+
+    if (batch_exit) {
+        while (global_running.load(std::memory_order_relaxed)) {
+            bool all_done = true;
+            sem_wait(&shm->sem);
+            for (int i = 0; i < shm->num_workers; ++i) {
+                if (!shm->workers[i].finished && !shm->workers[i].crashed) {
+                    all_done = false;
+                    break;
+                }
+            }
+            sem_post(&shm->sem);
+            if (all_done) break;
+            std::this_thread::sleep_for(std::chrono::milliseconds(50));
+        }
+        AggregatedView final_v = build_view(shm);
+        double rps = (final_v.max_elapsed > 0.0) ? (final_v.total_requests / final_v.max_elapsed) : 0.0;
+        std::printf("RESULTADO|hilos=%d|metodo=%s|validas=%lu|mal_formadas=%lu|tiempo_s=%.4f|rps=%.2f|minflt=%lu|majflt=%lu|rss_kb=%lu\n",
+                    num_parsers, use_read_syscall ? "read" : "mmap",
+                    final_v.total_requests, final_v.malformed_lines,
+                    final_v.max_elapsed, rps,
+                    final_v.total_minflt, final_v.total_majflt, final_v.total_rss_kb);
+        global_running.store(false, std::memory_order_relaxed);
+        for (pid_t pid : child_pids) if (pid > 0) waitpid(pid, nullptr, 0);
+        if (status_thread.joinable()) status_thread.join();
+        close(pipe_fds[0]);
+        destroy_shared_memory(shm, shm_fd, true);
+        return 0;
+    }
 
     if (batch_exit) {
         while (global_running.load(std::memory_order_relaxed)) {
