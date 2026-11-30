@@ -1,0 +1,7 @@
+*.o
+logpulse
+logpulse_tsan
+loggen
+data/*.log*
+*.csv
+*_log.txt
